@@ -9,6 +9,7 @@
     <string name="open_shizuku">Shizuku\'yu aç</string>
     <string name="button_title">Ses çubuğunun altındaki düğme</string>
     <string name="button_ready">Açık.</string>
+    <string name="button_killed">Telefon kapatmış. Erişilebilirlik ayarlarından sidemix\'i kapatıp yeniden aç.</string>
     <string name="button_off">Erişilebilirlik ayarlarından sidemix\'i aç. Yalnızca ses çubuğunun açılıp kapandığını fark eder.</string>
     <string name="open_settings">Ayarları aç</string>
     <string name="button_description">Ses çubuğu açıldığında altında bir düğme gösterir. Yalnızca çubuğun açılıp kapandığını fark eder.</string>
@@ -34,4 +35,7 @@
     <string name="other_app">Başka bir uygulama</string>
     <string name="expanded">Genişletildi</string>
     <string name="collapsed">Daraltıldı</string>
+    <string name="autostart_title">Otomatik başlatma</string>
+    <string name="autostart_ready">Açık.</string>
+    <string name="autostart_off">HyperOS, kamera gibi bellek isteyen uygulamalar açılınca sidemix\'i kapatır. Geri gelebilmesi için otomatik başlatmayı aç.</string>
 </resources>

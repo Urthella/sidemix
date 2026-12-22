@@ -10,6 +10,7 @@
     <string name="open_shizuku">Open Shizuku</string>
     <string name="button_title">Button under the volume bar</string>
     <string name="button_ready">On.</string>
+    <string name="button_killed">The phone stopped it. In accessibility settings, turn sidemix off and on again.</string>
     <string name="button_off">Turn on sidemix in accessibility settings. It only notices the volume bar opening and closing.</string>
     <string name="open_settings">Open settings</string>
     <string name="button_description">Shows a button under the volume bar when the bar opens. It only notices the bar opening and closing.</string>
@@ -35,4 +36,7 @@
     <string name="other_app">Another app</string>
     <string name="expanded">Expanded</string>
     <string name="collapsed">Collapsed</string>
+    <string name="autostart_title">Autostart</string>
+    <string name="autostart_ready">On.</string>
+    <string name="autostart_off">HyperOS closes sidemix when it needs memory, for example for the camera. Turn on autostart so that it comes back.</string>
 </resources>
