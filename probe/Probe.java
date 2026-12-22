@@ -1,3 +1,4 @@
+import android.media.AudioAttributes;
 import android.media.AudioDeviceInfo;
 import android.media.AudioFormat;
 import android.media.AudioManager;
@@ -18,6 +19,7 @@ import java.util.Map;
  *
  *   Probe info
  *   Probe route  <seconds> <package>=speaker|bt ...
+ *   Probe output <seconds> speaker|bt      (all media, whole phone)
  *   Probe volume <seconds> <package>=<0-100> ...
  */
 public class Probe {
@@ -32,6 +34,7 @@ public class Probe {
         switch (cmd) {
             case "info": info(); break;
             case "route": route(Integer.parseInt(args[1]), targets(args)); break;
+            case "output": output(Integer.parseInt(args[1]), output(args[2])); break;
             case "volume": volume(Integer.parseInt(args[1]), targets(args)); break;
             default: throw new IllegalArgumentException("unknown command " + cmd);
         }
@@ -100,6 +103,30 @@ public class Probe {
         return mix.getClass().getMethod("build").invoke(mix);
     }
 
+    static void output(int seconds, AudioDeviceInfo device) throws Exception {
+        Map<Integer, String> names = packages();
+        Object service = service();
+        int strategy = mediaStrategy(service);
+        Object target = Class.forName("android.media.AudioDeviceAttributes").getConstructor(AudioDeviceInfo.class).newInstance(device);
+        Method remove = service.getClass().getMethod("removePreferredDevicesForStrategy", int.class);
+        // Android keeps this preference after the caller dies, so undo it even when the probe is killed.
+        Thread undo = new Thread(() -> {
+            try { System.out.println("removed=" + remove.invoke(service, strategy)); } catch (Exception e) { e.printStackTrace(); }
+        });
+        Runtime.getRuntime().addShutdownHook(undo);
+        Object result = service.getClass().getMethod("setPreferredDevicesForStrategy", int.class, List.class).invoke(service, strategy, List.of(target));
+        System.out.println("setPreferredDevicesForStrategy=" + result + " (0 is success)");
+        watch(seconds, names);
+    }
+
+    static int mediaStrategy(Object service) throws Exception {
+        AudioAttributes media = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build();
+        for (Object s : (List<?>) service.getClass().getMethod("getAudioProductStrategies").invoke(service)) {
+            if ((Boolean) s.getClass().getMethod("supportsAudioAttributes", AudioAttributes.class).invoke(s, media)) return (Integer) s.getClass().getMethod("getId").invoke(s);
+        }
+        throw new IllegalStateException("no media strategy");
+    }
+
     static void volume(int seconds, Map<String, String> targets) throws Exception {
         Map<Integer, String> names = packages();
         Map<Integer, Float> wanted = new LinkedHashMap<>();
@@ -150,10 +177,14 @@ public class Probe {
 
     @SuppressWarnings("unchecked")
     static List<AudioPlaybackConfiguration> playing() throws Exception {
+        Object service = service();
+        return (List<AudioPlaybackConfiguration>) service.getClass().getMethod("getActivePlaybackConfigurations").invoke(service);
+    }
+
+    static Object service() throws Exception {
         Method getService = AudioManager.class.getDeclaredMethod("getService");
         getService.setAccessible(true);
-        Object service = getService.invoke(null);
-        return (List<AudioPlaybackConfiguration>) service.getClass().getMethod("getActivePlaybackConfigurations").invoke(service);
+        return getService.invoke(null);
     }
 
     static int clientUid(AudioPlaybackConfiguration c) throws Exception {
