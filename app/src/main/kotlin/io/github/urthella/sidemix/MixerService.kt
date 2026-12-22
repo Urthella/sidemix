@@ -19,7 +19,7 @@ import kotlin.system.exitProcess
 class MixerService(context: Context) : IMixer.Stub() {
     private val thread = HandlerThread("mixer").apply { start() }
     private val handler = Handler(thread.looper)
-    private val audio = AudioManager(context)
+    private val audio = context.getSystemService(AudioManager::class.java)
     private val hidden = HiddenAudio()
     private val mix = Mix()
     private val touched = mutableSetOf<Int>()
