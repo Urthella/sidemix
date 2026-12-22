@@ -91,5 +91,32 @@
             android:layout_weight="0"
             android:paddingHorizontal="24dp"
             android:text="@string/open_app_settings" />
+        <LinearLayout
+            android:id="@+id/autostart"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <TextView
+                style="@style/Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="32dp"
+                android:accessibilityHeading="true"
+                android:text="@string/autostart_title" />
+            <TextView
+                android:id="@+id/autostart_state"
+                style="@style/Quiet"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" />
+            <Button
+                android:id="@+id/autostart_action"
+                style="@style/Choice"
+                android:layout_width="wrap_content"
+                android:layout_marginTop="12dp"
+                android:layout_weight="0"
+                android:paddingHorizontal="24dp"
+                android:text="@string/open_settings" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

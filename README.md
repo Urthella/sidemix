@@ -10,13 +10,19 @@ Press a volume key and a small button slides in with the bar. It opens a panel w
 
 sidemix has no network permission, no ads and no tracking.
 
+<p>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="45%" alt="The sidemix button under the HyperOS volume bar">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="45%" alt="The panel: a phone or earbuds switch, and a volume slider for Spotify">
+</p>
+
 ## Setup
 
-sidemix needs [Shizuku](https://shizuku.rikka.app/), which gives it the rights of Android's `shell` user. The app walks you through three steps:
+sidemix needs [Shizuku](https://shizuku.rikka.app/), which gives it the rights of Android's `shell` user. The app walks you through the steps:
 
 1. **Shizuku**: start it and allow sidemix. Without root, Shizuku has to be started again after every restart of the phone.
 2. **Accessibility service**: this shows the button. It is told only when a system window such as the volume bar opens or closes, and it reads neither your keys nor your screen.
 3. **Battery**: remove the restriction for sidemix, or HyperOS freezes it and the button stops appearing.
+4. **Autostart** (HyperOS only): turn it on for sidemix. HyperOS closes background apps when it needs memory, for example when a camera opens, and restarts only the ones that have this permission.
 
 ## Limits
 

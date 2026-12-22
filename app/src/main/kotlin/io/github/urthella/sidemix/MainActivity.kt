@@ -1,18 +1,21 @@
 package io.github.urthella.sidemix
 
 import android.app.Activity
+import android.app.AppOpsManager
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.PowerManager
+import android.os.Process
 import android.provider.Settings
 import android.view.View
 import android.widget.Button
 import android.widget.TextView
 import rikka.shizuku.Shizuku
 
-/** Three setup steps, and a way into the panel without the volume bar. */
+/** The setup steps, and a way into the panel without the volume bar. */
 class MainActivity : Activity() {
     private val mixer by lazy { Mixer.get(this) }
     private val received = Shizuku.OnBinderReceivedListener { show() }
@@ -29,7 +32,13 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        VolumeButtonService.onChange = ::show
         show()
+    }
+
+    override fun onPause() {
+        VolumeButtonService.onChange = {}
+        super.onPause()
     }
 
     override fun onDestroy() {
@@ -59,10 +68,16 @@ class MainActivity : Activity() {
             if (mixer.shizukuRunning) Shizuku.requestPermission(0) else openShizuku()
         }
 
-        val enabled = buttonEnabled()
-        findViewById<TextView>(R.id.button_state).setText(if (enabled) R.string.button_ready else R.string.button_off)
+        val running = VolumeButtonService.openPanel != null
+        findViewById<TextView>(R.id.button_state).setText(
+            when {
+                running -> R.string.button_ready
+                buttonEnabled() -> R.string.button_killed
+                else -> R.string.button_off
+            },
+        )
         findViewById<Button>(R.id.button_action).apply {
-            visibility = if (enabled) View.GONE else View.VISIBLE
+            visibility = if (running) View.GONE else View.VISIBLE
             setOnClickListener { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
         }
 
@@ -70,11 +85,33 @@ class MainActivity : Activity() {
         findViewById<TextView>(R.id.background_state).setText(if (awake) R.string.background_ready else R.string.background_off)
         findViewById<Button>(R.id.background_action).apply {
             visibility = if (awake) View.GONE else View.VISIBLE
+            setOnClickListener { openAppSettings() }
+        }
+
+        val restarts = autostart()
+        findViewById<View>(R.id.autostart).visibility = if (restarts == null) View.GONE else View.VISIBLE
+        findViewById<TextView>(R.id.autostart_state).setText(if (restarts == true) R.string.autostart_ready else R.string.autostart_off)
+        findViewById<Button>(R.id.autostart_action).apply {
+            visibility = if (restarts == true) View.GONE else View.VISIBLE
             setOnClickListener {
-                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+                val page = ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity")
+                try {
+                    startActivity(Intent().setComponent(page))
+                } catch (e: ActivityNotFoundException) {
+                    openAppSettings()
+                }
             }
         }
     }
+
+    /** HyperOS's own permission, without which it never restarts a service it has killed. Null on other systems. */
+    private fun autostart(): Boolean? = runCatching {
+        AppOpsManager::class.java.getMethod("checkOpNoThrow", Int::class.java, Int::class.java, String::class.java)
+            .invoke(getSystemService(AppOpsManager::class.java), 10008, Process.myUid(), packageName) == AppOpsManager.MODE_ALLOWED
+    }.getOrNull()
+
+    private fun openAppSettings() =
+        startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
 
     private fun openShizuku() = startActivity(
         packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")

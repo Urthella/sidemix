@@ -110,9 +110,13 @@ class VolumeButtonService : AccessibilityService() {
     }
 
     companion object {
-        /** Null while the service is off. */
+        /** Null while the service is off, also when it is on in settings but the phone has killed it. */
         var openPanel: (() -> Unit)? = null
-            private set
+            private set(value) {
+                field = value
+                onChange()
+            }
+        var onChange: () -> Unit = {}
 
         private const val BAR_PACKAGE = "miui.systemui.plugin"
 
