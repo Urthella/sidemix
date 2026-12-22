@@ -67,8 +67,8 @@ class Panel(private val context: Context, private val windows: WindowManager, pr
         card.alpha = 0f
         card.post {
             // Grows from where the expand button was.
-            card.pivotX = card.width - 80 * density
-            card.pivotY = minOf(card.height.toFloat(), 174 * density)
+            card.pivotX = card.width - 90 * density
+            card.pivotY = minOf(card.height.toFloat(), 364 * density)
             card.scaleX = 0.6f
             card.scaleY = 0.6f
             card.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(220).setInterpolator(PathInterpolator(0.16f, 1f, 0.3f, 1f))

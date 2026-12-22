@@ -50,14 +50,16 @@ class VolumeButtonService : AccessibilityService() {
         handler.postDelayed(hide, BAR_MILLIS)
         if (button != null) return
         val density = resources.displayMetrics.density
-        // shortcut: placed beside HyperOS's bar on the right edge, make it movable when other phones need it
+        // shortcut: placed under HyperOS's bar in portrait, make it movable when other phones need it
         val place = LayoutParams(
             LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT,
             LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.END
-            x = (84 * density).toInt()
-            y = (resources.displayMetrics.heightPixels * 0.3f).toInt()
+            fitInsetsTypes = 0
+            layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            x = (17.5f * density).toInt()
+            y = (windows.maximumWindowMetrics.bounds.height() * 0.534f).toInt()
         }
         button = LayoutInflater.from(themed).inflate(R.layout.expand_button, null).also {
             it.setOnClickListener {

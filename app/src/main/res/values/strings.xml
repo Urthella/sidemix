@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">sidemix</string>
-    <string name="intro">Press a volume key, then the button next to the volume bar, to set each app\'s volume and choose where sound plays.</string>
+    <string name="intro">Press a volume key, then the button under the volume bar, to set each app\'s volume and choose where sound plays.</string>
     <string name="shizuku_title">Shizuku</string>
     <string name="shizuku_ready">Connected.</string>
     <string name="shizuku_ask">sidemix needs your permission to change other apps\' sound.</string>
     <string name="shizuku_stopped">Shizuku isn\'t running. Start it, then come back. It has to be started again after a restart.</string>
     <string name="allow">Allow</string>
     <string name="open_shizuku">Open Shizuku</string>
-    <string name="button_title">Button next to the volume bar</string>
+    <string name="button_title">Button under the volume bar</string>
     <string name="button_ready">On.</string>
     <string name="button_off">Turn on sidemix in accessibility settings. It only notices the volume bar opening and closing.</string>
     <string name="open_settings">Open settings</string>
-    <string name="button_description">Shows a button next to the volume bar when the bar opens. It only notices the bar opening and closing.</string>
-    <string name="open_panel">Open app volumes</string>
+    <string name="button_description">Shows a button under the volume bar when the bar opens. It only notices the bar opening and closing.</string>
+    <string name="open_panel">App volumes</string>
     <string name="close_panel">Close</string>
     <string name="panel_title">Sound output</string>
     <string name="phone">Phone</string>
