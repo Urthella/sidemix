@@ -11,6 +11,7 @@ import android.media.AudioPlaybackConfiguration
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import java.util.concurrent.Callable
 import java.util.concurrent.FutureTask
@@ -88,7 +89,7 @@ class MixerService(context: Context) {
 
     private fun playersChanged(configs: List<AudioPlaybackConfiguration>) {
         val before = mix.playing
-        mix.setPlaying(configs.filter { it.audioAttributes.usage in MEDIA && hidden.isActive(it) }.map(hidden::uid).toSet())
+        mix.setPlaying(configs.filter { it.audioAttributes.usage in MEDIA && hidden.isActive(it) }.map(hidden::uid).toSet(), SystemClock.elapsedRealtime())
         applyVolumes(configs)
         // Apps stop for a moment between two videos; wait so the sound does not jump back and forth.
         handler.removeCallbacks(apply)

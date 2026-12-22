@@ -25,7 +25,7 @@ class Mix {
         volumes[uid] = percent.coerceIn(0, 100)
     }
 
-    fun setPlaying(uids: Set<Int>) {
+    fun setPlaying(uids: Set<Int>, now: Long) {
         playing = (uids - playing.toSet()).toList() + playing.filter { it in uids }
     }
 
