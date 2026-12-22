@@ -56,6 +56,7 @@ class VolumeButtonService : AccessibilityService() {
             LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.END
+            windowAnimations = R.style.ButtonMotion
             fitInsetsTypes = 0
             layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
             x = (17.5f * density).toInt()

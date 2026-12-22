@@ -32,4 +32,9 @@
         <item name="android:paddingHorizontal">8dp</item>
         <item name="android:stateListAnimator">@null</item>
     </style>
+    <!-- Window animations also play while the window is being removed. -->
+    <style name="ButtonMotion">
+        <item name="android:windowEnterAnimation">@anim/button_in</item>
+        <item name="android:windowExitAnimation">@anim/button_out</item>
+    </style>
 </resources>
