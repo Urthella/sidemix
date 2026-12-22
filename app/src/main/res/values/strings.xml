@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">sidemix</string>
+    <string name="intro">Press a volume key, then the button under the volume bar, to set each app\'s volume and choose where sound plays.</string>
+    <string name="shizuku_title">Shizuku</string>
+    <string name="shizuku_ready">Connected.</string>
+    <string name="shizuku_ask">sidemix needs your permission to change other apps\' sound.</string>
+    <string name="shizuku_stopped">Shizuku isn\'t running. Start it, then come back. It has to be started again after a restart.</string>
+    <string name="allow">Allow</string>
+    <string name="open_shizuku">Open Shizuku</string>
+    <string name="button_title">Button under the volume bar</string>
+    <string name="button_ready">On.</string>
+    <string name="button_off">Turn on sidemix in accessibility settings. It only notices the volume bar opening and closing.</string>
+    <string name="open_settings">Open settings</string>
+    <string name="button_description">Shows a button under the volume bar when the bar opens. It only notices the bar opening and closing.</string>
+    <string name="open_panel">App volumes and output</string>
+    <string name="close_panel">Close</string>
+    <string name="panel_title">Sound output</string>
+    <string name="phone">Phone</string>
+    <string name="headset">Headphones</string>
+    <string name="system">Default</string>
+    <string name="nothing_playing">No app is playing sound.</string>
+    <string name="not_connected">Not connected to Shizuku. Open sidemix to set it up.</string>
+    <string name="percent">%1$d%%</string>
+    <string name="app_volume">%1$s volume</string>
+    <string name="app_output">%1$s output: %2$s</string>
+    <string name="follows_phone">Uses the output chosen above.</string>
+    <string name="moves_all">While %1$s plays, all sound comes from here.</string>
+    <string name="no_headset">Connect headphones to choose where sound plays.</string>
+    <string name="background_title">Running in the background</string>
+    <string name="background_ready">Not restricted.</string>
+    <string name="background_off">Some phones freeze sidemix in the background, and then the button doesn\'t appear. In app settings, open battery and remove the restriction.</string>
+    <string name="open_app_settings">Open app settings</string>
+    <string name="show_panel">Open panel</string>
+    <string name="other_app">Another app</string>
+    <string name="expanded">Expanded</string>
+    <string name="collapsed">Collapsed</string>
+</resources>

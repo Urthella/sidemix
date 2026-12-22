@@ -1,0 +1,11 @@
+Ses tuşuna bastığında ses çubuğuyla birlikte küçük bir düğme gelir. Açtığı panelde:
+
+* her uygulamanın sesini ayrı ayarlayabilir,
+* tüm sesi tek dokunuşla telefon ile kulaklık arasında değiştirebilir,
+* bir uygulamaya, çaldığı sürece kullanılacak kendi çıkışını verebilirsin.
+
+Aynı anda tek çıkış kullanılır: bir uygulamanın çıkışı, o çalarken tüm telefonun sesini taşır.
+
+sidemix root istemez ama Shizuku gerektirir. Düğmeyi bir erişilebilirlik hizmeti gösterir. Bu hizmete yalnızca ses çubuğu gibi sistem pencerelerinin açılıp kapandığı bildirilir; tuşlarını da ekranını da okumaz. İnternet izni, reklam ve takip yoktur.
+
+HyperOS 3 yüklü bir Xiaomi 17T'de geliştirildi. Başka telefonlarda denenmedi, düğme orada yanlış yerde durabilir.

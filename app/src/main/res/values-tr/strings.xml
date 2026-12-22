@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro">Her uygulamanın sesini ayarlamak ve sesin nereden çıkacağını seçmek için ses tuşuna, sonra ses çubuğunun altındaki düğmeye bas.</string>
+    <string name="shizuku_title">Shizuku</string>
+    <string name="shizuku_ready">Bağlı.</string>
+    <string name="shizuku_ask">sidemix\'in diğer uygulamaların sesini değiştirebilmesi için iznin gerekiyor.</string>
+    <string name="shizuku_stopped">Shizuku çalışmıyor. Başlatıp buraya dön. Telefon yeniden başlayınca tekrar başlatman gerekir.</string>
+    <string name="allow">İzin ver</string>
+    <string name="open_shizuku">Shizuku\'yu aç</string>
+    <string name="button_title">Ses çubuğunun altındaki düğme</string>
+    <string name="button_ready">Açık.</string>
+    <string name="button_off">Erişilebilirlik ayarlarından sidemix\'i aç. Yalnızca ses çubuğunun açılıp kapandığını fark eder.</string>
+    <string name="open_settings">Ayarları aç</string>
+    <string name="button_description">Ses çubuğu açıldığında altında bir düğme gösterir. Yalnızca çubuğun açılıp kapandığını fark eder.</string>
+    <string name="open_panel">Uygulama sesleri ve çıkışı</string>
+    <string name="close_panel">Kapat</string>
+    <string name="panel_title">Ses çıkışı</string>
+    <string name="phone">Telefon</string>
+    <string name="headset">Kulaklık</string>
+    <string name="system">Varsayılan</string>
+    <string name="nothing_playing">Şu an ses çalan uygulama yok.</string>
+    <string name="not_connected">Shizuku\'ya bağlı değil. Kurmak için sidemix\'i aç.</string>
+    <string name="percent">%%%1$d</string>
+    <string name="app_volume">%1$s sesi</string>
+    <string name="app_output">%1$s çıkışı: %2$s</string>
+    <string name="follows_phone">Yukarıda seçili çıkışı kullanır.</string>
+    <string name="moves_all">%1$s çalarken tüm ses buradan gelir.</string>
+    <string name="no_headset">Sesin nereden çıkacağını seçmek için kulaklık bağla.</string>
+    <string name="background_title">Arka planda çalışma</string>
+    <string name="background_ready">Kısıtlama yok.</string>
+    <string name="background_off">Bazı telefonlar sidemix\'i arka planda dondurur ve düğme çıkmaz. Uygulama ayarlarında pil bölümünü açıp kısıtlamayı kaldır.</string>
+    <string name="open_app_settings">Uygulama ayarlarını aç</string>
+    <string name="show_panel">Paneli aç</string>
+    <string name="other_app">Başka bir uygulama</string>
+    <string name="expanded">Genişletildi</string>
+    <string name="collapsed">Daraltıldı</string>
+</resources>
