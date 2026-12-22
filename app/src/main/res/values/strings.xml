@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">sidemix</string>
+    <string name="intro">Press a volume key, then the button next to the volume bar, to set each app\'s volume and choose where sound plays.</string>
+    <string name="shizuku_title">Shizuku</string>
+    <string name="shizuku_ready">Connected.</string>
+    <string name="shizuku_ask">sidemix needs your permission to change other apps\' sound.</string>
+    <string name="shizuku_stopped">Shizuku isn\'t running. Start it, then come back. It has to be started again after a restart.</string>
+    <string name="allow">Allow</string>
+    <string name="open_shizuku">Open Shizuku</string>
+    <string name="button_title">Button next to the volume bar</string>
+    <string name="button_ready">On.</string>
+    <string name="button_off">Turn on sidemix in accessibility settings. It notices the volume keys and doesn\'t read your screen.</string>
+    <string name="open_settings">Open settings</string>
+    <string name="button_description">Shows a button next to the volume bar when you press a volume key. It doesn\'t read your screen.</string>
+    <string name="open_panel">Open app volumes</string>
+    <string name="close_panel">Close</string>
+    <string name="panel_title">Sound output</string>
+    <string name="phone">Phone</string>
+    <string name="headset">Headphones</string>
+    <string name="system">Default</string>
+    <string name="nothing_playing">No app is playing sound.</string>
+    <string name="not_connected">Not connected to Shizuku. Open sidemix to set it up.</string>
+    <string name="percent">%1$d%%</string>
+    <string name="app_volume">%1$s volume</string>
+    <string name="app_output">%1$s output: %2$s</string>
+    <string name="follows_phone">Uses the output chosen above.</string>
+    <string name="moves_all">While %1$s plays, all sound comes from here.</string>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro">Her uygulamanın sesini ayarlamak ve sesin nereden çıkacağını seçmek için ses tuşuna, sonra ses çubuğunun yanındaki düğmeye bas.</string>
+    <string name="shizuku_title">Shizuku</string>
+    <string name="shizuku_ready">Bağlı.</string>
+    <string name="shizuku_ask">sidemix\'in diğer uygulamaların sesini değiştirebilmesi için iznin gerekiyor.</string>
+    <string name="shizuku_stopped">Shizuku çalışmıyor. Başlatıp buraya dön. Telefon yeniden başlayınca tekrar başlatman gerekir.</string>
+    <string name="allow">İzin ver</string>
+    <string name="open_shizuku">Shizuku\'yu aç</string>
+    <string name="button_title">Ses çubuğunun yanındaki düğme</string>
+    <string name="button_ready">Açık.</string>
+    <string name="button_off">Erişilebilirlik ayarlarından sidemix\'i aç. Yalnızca ses tuşlarını fark eder, ekranını okumaz.</string>
+    <string name="open_settings">Ayarları aç</string>
+    <string name="button_description">Ses tuşuna bastığında ses çubuğunun yanında bir düğme gösterir. Ekranını okumaz.</string>
+    <string name="open_panel">Uygulama seslerini aç</string>
+    <string name="close_panel">Kapat</string>
+    <string name="panel_title">Ses çıkışı</string>
+    <string name="phone">Telefon</string>
+    <string name="headset">Kulaklık</string>
+    <string name="system">Varsayılan</string>
+    <string name="nothing_playing">Şu an ses çalan uygulama yok.</string>
+    <string name="not_connected">Shizuku\'ya bağlı değil. Kurmak için sidemix\'i aç.</string>
+    <string name="percent">%%%1$d</string>
+    <string name="app_volume">%1$s sesi</string>
+    <string name="app_output">%1$s çıkışı: %2$s</string>
+    <string name="follows_phone">Yukarıda seçili çıkışı kullanır.</string>
+    <string name="moves_all">%1$s çalarken tüm ses buradan gelir.</string>
+</resources>

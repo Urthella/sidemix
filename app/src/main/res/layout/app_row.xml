@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="12dp">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+        <ImageView
+            android:id="@+id/icon"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_marginEnd="12dp"
+            android:importantForAccessibility="no" />
+        <TextView
+            android:id="@+id/name"
+            style="@style/Title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1" />
+        <TextView
+            android:id="@+id/percent"
+            style="@style/Quiet"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="12dp"
+            android:fontFeatureSettings="tnum"
+            android:importantForAccessibility="no" />
+        <Button
+            android:id="@+id/output"
+            style="@style/Choice"
+            android:layout_width="wrap_content"
+            android:layout_weight="0"
+            android:paddingHorizontal="16dp" />
+    </LinearLayout>
+    <SeekBar
+        android:id="@+id/slider"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:max="100"
+        android:maxHeight="28dp"
+        android:minHeight="28dp"
+        android:paddingHorizontal="4dp"
+        android:progressDrawable="@drawable/slider_track"
+        android:splitTrack="false"
+        android:thumb="@drawable/slider_thumb"
+        android:thumbOffset="0dp" />
+    <LinearLayout
+        android:id="@+id/choices"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+            <Button
+                android:id="@+id/choose_system"
+                style="@style/Choice"
+                android:layout_marginEnd="8dp"
+                android:text="@string/system" />
+            <Button
+                android:id="@+id/choose_phone"
+                style="@style/Choice"
+                android:layout_marginEnd="8dp"
+                android:text="@string/phone" />
+            <Button
+                android:id="@+id/choose_headset"
+                style="@style/Choice"
+                android:text="@string/headset" />
+        </LinearLayout>
+        <TextView
+            android:id="@+id/hint"
+            style="@style/Quiet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingVertical="8dp" />
+    </LinearLayout>
+</LinearLayout>

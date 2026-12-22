@@ -1,0 +1,147 @@
+package io.github.urthella.sidemix
+
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
+import android.media.AudioPlaybackConfiguration
+import android.os.Bundle
+import android.os.Handler
+import android.os.HandlerThread
+import android.os.IBinder
+import android.util.Log
+import java.util.concurrent.Callable
+import java.util.concurrent.FutureTask
+import kotlin.system.exitProcess
+
+/** Runs as the shell user, started by Shizuku. All work happens on one thread. */
+class MixerService(context: Context) : IMixer.Stub() {
+    private val thread = HandlerThread("mixer").apply { start() }
+    private val handler = Handler(thread.looper)
+    private val audio = AudioManager(context)
+    private val hidden = HiddenAudio()
+    private val mix = Mix()
+    private val touched = mutableSetOf<Int>()
+    private var applied = Output.SYSTEM
+    private val apply = Runnable { applyOutput() }
+
+    init {
+        run {
+            hidden.clearMediaDevice()
+            audio.registerAudioDeviceCallback(object : AudioDeviceCallback() {
+                override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>) = devicesChanged()
+                override fun onAudioDevicesRemoved(removed: Array<out AudioDeviceInfo>) = devicesChanged()
+            }, handler)
+            audio.registerAudioPlaybackCallback(object : AudioManager.AudioPlaybackCallback() {
+                override fun onPlaybackConfigChanged(configs: List<AudioPlaybackConfiguration>) = playersChanged(configs)
+            }, handler)
+            devicesChanged()
+            playersChanged(audio.activePlaybackConfigurations)
+        }
+    }
+
+    override fun attach(app: IBinder) = app.linkToDeath({ destroy() }, 0)
+
+    override fun setOutput(output: Int) = run {
+        mix.setOutput(Output.entries[output])
+        applyOutput()
+    }
+
+    override fun setAppOutput(uid: Int, output: Int) = run {
+        mix.setAppOutput(uid, Output.entries[output])
+        applyOutput()
+    }
+
+    override fun setVolume(uid: Int, percent: Int) = run {
+        mix.setVolume(uid, percent)
+        applyVolumes(audio.activePlaybackConfigurations)
+    }
+
+    override fun state(): Bundle = run {
+        Bundle().apply {
+            putIntArray("playing", mix.playing.toIntArray())
+            putString("headset", headset()?.productName?.toString())
+            putBoolean("phone", mix.output == Output.PHONE)
+        }
+    }
+
+    override fun destroy() {
+        run {
+            touched.forEach { mix.setVolume(it, 100) }
+            applyVolumes(audio.activePlaybackConfigurations)
+            hidden.clearMediaDevice()
+        }
+        exitProcess(0)
+    }
+
+    private fun devicesChanged() {
+        mix.setHeadsetConnected(headset() != null)
+        applyOutput()
+    }
+
+    private fun playersChanged(configs: List<AudioPlaybackConfiguration>) {
+        val before = mix.playing
+        mix.setPlaying(configs.filter { it.audioAttributes.usage in MEDIA && hidden.isActive(it) }.map(hidden::uid).toSet())
+        applyVolumes(configs)
+        // Apps stop for a moment between two videos; wait so the sound does not jump back and forth.
+        handler.removeCallbacks(apply)
+        handler.postDelayed(apply, if (mix.playing.any { it !in before }) 0 else 2000)
+    }
+
+    private fun applyVolumes(configs: List<AudioPlaybackConfiguration>) {
+        for (config in configs) {
+            val uid = hidden.uid(config)
+            val gain = mix.gain(uid)
+            if (gain == 1f && uid !in touched) continue
+            touched += uid
+            attempt("volume") { hidden.setVolume(config, gain) }
+        }
+    }
+
+    private fun applyOutput() {
+        handler.removeCallbacks(apply)
+        val wanted = mix.output
+        if (wanted == applied) return
+        attempt("output") {
+            val device = when (wanted) {
+                Output.SYSTEM -> null
+                Output.PHONE -> outputs().first { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }
+                Output.HEADSET -> headset()
+            }
+            if (device == null) hidden.clearMediaDevice() else hidden.setMediaDevice(device)
+            applied = wanted
+        }
+    }
+
+    private fun outputs() = audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+
+    private fun headset() = outputs().filter { it.type in HEADSETS }.minByOrNull { HEADSETS.indexOf(it.type) }
+
+    private fun attempt(what: String, block: () -> Unit) {
+        try {
+            block()
+        } catch (e: Exception) {
+            Log.e("sidemix", "$what failed", e)
+        }
+    }
+
+    private fun <T> run(block: () -> T): T {
+        val task = FutureTask(Callable(block))
+        handler.post(task)
+        return task.get()
+    }
+
+    private companion object {
+        val MEDIA = setOf(AudioAttributes.USAGE_MEDIA, AudioAttributes.USAGE_GAME, AudioAttributes.USAGE_UNKNOWN)
+        val HEADSETS = listOf(
+            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
+            AudioDeviceInfo.TYPE_BLE_HEADSET,
+            AudioDeviceInfo.TYPE_BLE_SPEAKER,
+            AudioDeviceInfo.TYPE_HEARING_AID,
+            AudioDeviceInfo.TYPE_USB_HEADSET,
+            AudioDeviceInfo.TYPE_WIRED_HEADSET,
+            AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
+        )
+    }
+}
