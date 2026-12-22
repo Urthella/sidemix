@@ -22,6 +22,14 @@ class VolumeButtonService : AccessibilityService() {
     private val panel by lazy { Panel(themed, windows, Mixer.get(this)) }
     private var button: View? = null
 
+    /** What HyperOS announces as its bar starts to slide away, about 350 ms before it reports the bar closed. */
+    private val hidingMessage by lazy {
+        runCatching {
+            val bar = createPackageContext(BAR_PACKAGE, 0).resources
+            bar.getString(bar.getIdentifier("volume_dialog_accessibility_dismissed_message", "string", BAR_PACKAGE))
+        }.getOrNull()
+    }
+
     override fun onServiceConnected() {
         Mixer.get(this).connect()
     }
@@ -31,7 +39,8 @@ class VolumeButtonService : AccessibilityService() {
      * Android holds a key back for up to 500 ms when the filtering app is frozen in the background.
      */
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
-        val closed = event.contentChangeTypes and AccessibilityEvent.CONTENT_CHANGE_TYPE_PANE_DISAPPEARED != 0
+        val closed = event.contentChangeTypes and AccessibilityEvent.CONTENT_CHANGE_TYPE_PANE_DISAPPEARED != 0 ||
+            event.text.any { it?.toString() == hidingMessage }
         val volumeBar = event.className?.contains("volume", ignoreCase = true) == true
         val locked = getSystemService(KeyguardManager::class.java).isKeyguardLocked
         if (closed) hideButton() else if (volumeBar && !locked && !panel.isOpen) showButton()
@@ -78,6 +87,8 @@ class VolumeButtonService : AccessibilityService() {
     }
 
     private companion object {
+        const val BAR_PACKAGE = "miui.systemui.plugin"
+
         /** For phones that do not report the bar closing. */
         const val BAR_MILLIS = 10_000L
     }
