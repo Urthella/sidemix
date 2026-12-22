@@ -89,6 +89,7 @@ class Panel(private val context: Context, private val windows: WindowManager, pr
         val state = mixer.state
         val message = view.findViewById<TextView>(R.id.message)
         view.findViewById<View>(R.id.outputs).visibility = if (state?.headset != null) View.VISIBLE else View.GONE
+        view.findViewById<View>(R.id.no_headset).visibility = if (state != null && state.headset == null) View.VISIBLE else View.GONE
         if (state != null) {
             view.findViewById<Button>(R.id.headset).apply { text = state.headset; isSelected = !state.phone }
             view.findViewById<Button>(R.id.phone).isSelected = state.phone

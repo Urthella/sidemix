@@ -5,13 +5,14 @@ import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.PowerManager
 import android.provider.Settings
 import android.view.View
 import android.widget.Button
 import android.widget.TextView
 import rikka.shizuku.Shizuku
 
-/** Two setup steps; everything else happens in the panel. */
+/** Three setup steps; everything else happens in the panel. */
 class MainActivity : Activity() {
     private val mixer by lazy { Mixer.get(this) }
     private val received = Shizuku.OnBinderReceivedListener { show() }
@@ -58,6 +59,15 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.button_action).apply {
             visibility = if (enabled) View.GONE else View.VISIBLE
             setOnClickListener { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+        }
+
+        val awake = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
+        findViewById<TextView>(R.id.background_state).setText(if (awake) R.string.background_ready else R.string.background_off)
+        findViewById<Button>(R.id.background_action).apply {
+            visibility = if (awake) View.GONE else View.VISIBLE
+            setOnClickListener {
+                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+            }
         }
     }
 
