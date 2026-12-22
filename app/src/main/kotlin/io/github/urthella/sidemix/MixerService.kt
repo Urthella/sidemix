@@ -27,8 +27,11 @@ fun main() {
     val thread = Class.forName("android.app.ActivityThread")
     val context = thread.getMethod("getSystemContext").invoke(thread.getMethod("systemMain").invoke(null)) as Context
     val service = MixerService(context)
-    for (line in generateSequence(::readLine)) service.command(line.split(' '))
-    service.stop()
+    try {
+        for (line in generateSequence(::readLine)) service.command(line.split(' '))
+    } finally {
+        service.stop()
+    }
     exitProcess(0)
 }
 
@@ -40,25 +43,31 @@ class MixerService(context: Context) {
     private val hidden = HiddenAudio()
     private val mix = Mix()
     private val touched = mutableSetOf<Int>()
-    private var applied = Output.SYSTEM
-    private val apply = Runnable { applyOutput() }
+
+    /** The id of the device that all media is sent to. Null when the system decides. */
+    private var applied: Int? = null
+    private val settle = Runnable { attempt("players") { playersChanged(audio.activePlaybackConfigurations) } }
 
     init {
-        run {
+        onMixerThread {
             hidden.clearMediaDevice()
             audio.registerAudioDeviceCallback(object : AudioDeviceCallback() {
-                override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>) = devicesChanged()
-                override fun onAudioDevicesRemoved(removed: Array<out AudioDeviceInfo>) = devicesChanged()
+                override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>) = attempt("devices", ::devicesChanged)
+                override fun onAudioDevicesRemoved(removed: Array<out AudioDeviceInfo>) = attempt("devices", ::devicesChanged)
             }, handler)
             audio.registerAudioPlaybackCallback(object : AudioManager.AudioPlaybackCallback() {
-                override fun onPlaybackConfigChanged(configs: List<AudioPlaybackConfiguration>) = playersChanged(configs)
+                override fun onPlaybackConfigChanged(configs: List<AudioPlaybackConfiguration>) = attempt("players") { playersChanged(configs) }
             }, handler)
             devicesChanged()
             playersChanged(audio.activePlaybackConfigurations)
         }
     }
 
-    fun command(words: List<String>) = run {
+    fun command(words: List<String>) = onMixerThread {
+        attempt(words[0]) { execute(words) }
+    }
+
+    private fun execute(words: List<String>) {
         when (words[0]) {
             "output" -> {
                 mix.setOutput(Output.valueOf(words[1]))
@@ -76,10 +85,10 @@ class MixerService(context: Context) {
         }
     }
 
-    fun stop() = run {
+    fun stop() = onMixerThread {
         touched.forEach { mix.setVolume(it, 100) }
-        applyVolumes(audio.activePlaybackConfigurations)
-        hidden.clearMediaDevice()
+        attempt("volumes") { applyVolumes(audio.activePlaybackConfigurations) }
+        attempt("output", hidden::clearMediaDevice)
     }
 
     private fun devicesChanged() {
@@ -88,16 +97,16 @@ class MixerService(context: Context) {
     }
 
     private fun playersChanged(configs: List<AudioPlaybackConfiguration>) {
-        val before = mix.playing
-        mix.setPlaying(configs.filter { it.audioAttributes.usage in MEDIA && hidden.isActive(it) }.map(hidden::uid).toSet(), SystemClock.elapsedRealtime())
-        applyVolumes(configs)
-        // Apps stop for a moment between two videos; wait so the sound does not jump back and forth.
-        handler.removeCallbacks(apply)
-        handler.postDelayed(apply, if (mix.playing.any { it !in before }) 0 else 2000)
+        val media = configs.filter { it.audioAttributes.usage in MEDIA }
+        val active = media.filter { hidden.isActive(it) || mix.gain(hidden.uid(it)) == 0f && hidden.isStarted(it) }.map(hidden::uid).toSet()
+        mix.setPlaying(active, SystemClock.elapsedRealtime())
+        applyVolumes(media)
+        applyOutput()
+        if (mix.playing.any { it !in active } && !handler.hasCallbacks(settle)) handler.postDelayed(settle, Mix.PAUSE)
     }
 
     private fun applyVolumes(configs: List<AudioPlaybackConfiguration>) {
-        for (config in configs) {
+        for (config in configs.filter { it.audioAttributes.usage in MEDIA }) {
             val uid = hidden.uid(config)
             val gain = mix.gain(uid)
             if (gain == 1f && uid !in touched) continue
@@ -106,18 +115,15 @@ class MixerService(context: Context) {
         }
     }
 
-    private fun applyOutput() {
-        handler.removeCallbacks(apply)
-        val wanted = mix.output
-        if (wanted == applied) return
-        attempt("output") {
-            val device = when (wanted) {
-                Output.SYSTEM -> null
-                Output.PHONE -> outputs().first { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }
-                Output.HEADSET -> headset()
-            }
+    private fun applyOutput() = attempt("output") {
+        val device = when (mix.output) {
+            Output.SYSTEM -> null
+            Output.PHONE -> outputs().first { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }
+            Output.HEADSET -> headset()
+        }
+        if (device?.id != applied) {
             if (device == null) hidden.clearMediaDevice() else hidden.setMediaDevice(device)
-            applied = wanted
+            applied = device?.id
         }
     }
 
@@ -133,7 +139,7 @@ class MixerService(context: Context) {
         }
     }
 
-    private fun <T> run(block: () -> T): T {
+    private fun <T> onMixerThread(block: () -> T): T {
         val task = FutureTask(Callable(block))
         handler.post(task)
         return task.get()
@@ -147,6 +153,7 @@ class MixerService(context: Context) {
             AudioDeviceInfo.TYPE_BLE_SPEAKER,
             AudioDeviceInfo.TYPE_HEARING_AID,
             AudioDeviceInfo.TYPE_USB_HEADSET,
+            AudioDeviceInfo.TYPE_USB_DEVICE,
             AudioDeviceInfo.TYPE_WIRED_HEADSET,
             AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
         )

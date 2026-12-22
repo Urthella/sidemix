@@ -1,0 +1,11 @@
+Press a volume key and a small button slides in with the volume bar. It opens a panel where you can:
+
+* set the volume of each app on its own
+* move all sound between the phone and your headphones with one tap
+* give an app its own output, used whenever that app plays
+
+One output is used at a time: an app's output moves the sound of the whole phone while that app plays.
+
+sidemix needs Shizuku, but no root. An accessibility service shows the button. It is told only when a system window such as the volume bar opens or closes, and it reads neither your keys nor your screen. There is no network permission, no ads and no tracking.
+
+It is developed on a Xiaomi 17T with HyperOS 3. Other phones have not been tested, and the button may sit in the wrong place there.

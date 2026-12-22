@@ -12,7 +12,7 @@
     <string name="button_off">Erişilebilirlik ayarlarından sidemix\'i aç. Yalnızca ses çubuğunun açılıp kapandığını fark eder.</string>
     <string name="open_settings">Ayarları aç</string>
     <string name="button_description">Ses çubuğu açıldığında altında bir düğme gösterir. Yalnızca çubuğun açılıp kapandığını fark eder.</string>
-    <string name="open_panel">Uygulama sesleri</string>
+    <string name="open_panel">Uygulama sesleri ve çıkışı</string>
     <string name="close_panel">Kapat</string>
     <string name="panel_title">Ses çıkışı</string>
     <string name="phone">Telefon</string>
@@ -30,4 +30,8 @@
     <string name="background_ready">Kısıtlama yok.</string>
     <string name="background_off">Bazı telefonlar sidemix\'i arka planda dondurur ve düğme çıkmaz. Uygulama ayarlarında pil bölümünü açıp kısıtlamayı kaldır.</string>
     <string name="open_app_settings">Uygulama ayarlarını aç</string>
+    <string name="show_panel">Paneli aç</string>
+    <string name="other_app">Başka bir uygulama</string>
+    <string name="expanded">Genişletildi</string>
+    <string name="collapsed">Daraltıldı</string>
 </resources>

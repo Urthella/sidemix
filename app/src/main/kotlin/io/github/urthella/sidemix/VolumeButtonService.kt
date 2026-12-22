@@ -2,7 +2,12 @@ package io.github.urthella.sidemix
 
 import android.accessibilityservice.AccessibilityService
 import android.app.KeyguardManager
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.PixelFormat
+import android.graphics.Point
 import android.os.Handler
 import android.os.Looper
 import android.view.ContextThemeWrapper
@@ -13,7 +18,7 @@ import android.view.WindowManager
 import android.view.WindowManager.LayoutParams
 import android.view.accessibility.AccessibilityEvent
 
-/** Shows the expand button while the system volume bar is on screen. It reads no screen content. */
+/** Shows the expand button while the system volume bar is on screen. Of the screen it reads only the bar's own messages. */
 class VolumeButtonService : AccessibilityService() {
     private val handler = Handler(Looper.getMainLooper())
     private val hide = Runnable { hideButton() }
@@ -30,8 +35,22 @@ class VolumeButtonService : AccessibilityService() {
         }.getOrNull()
     }
 
+    /** Nothing may stay above the lock screen. */
+    private val screenOff = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            hideButton()
+            panel.close()
+        }
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        registerReceiver(screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF), Context.RECEIVER_NOT_EXPORTED)
+    }
+
     override fun onServiceConnected() {
         Mixer.get(this).connect()
+        openPanel = { panel.open(null) }
     }
 
     /**
@@ -49,6 +68,8 @@ class VolumeButtonService : AccessibilityService() {
     override fun onInterrupt() = Unit
 
     override fun onDestroy() {
+        openPanel = null
+        unregisterReceiver(screenOff)
         hideButton()
         panel.close()
         super.onDestroy()
@@ -73,8 +94,10 @@ class VolumeButtonService : AccessibilityService() {
         }
         button = LayoutInflater.from(themed).inflate(R.layout.expand_button, null).also {
             it.setOnClickListener {
+                val corner = IntArray(2).also(it::getLocationOnScreen)
+                val center = Point(corner[0] + it.width / 2, corner[1] + it.height / 2)
                 hideButton()
-                panel.open()
+                panel.open(center)
             }
             windows.addView(it, place)
         }
@@ -86,10 +109,14 @@ class VolumeButtonService : AccessibilityService() {
         button = null
     }
 
-    private companion object {
-        const val BAR_PACKAGE = "miui.systemui.plugin"
+    companion object {
+        /** Null while the service is off. */
+        var openPanel: (() -> Unit)? = null
+            private set
+
+        private const val BAR_PACKAGE = "miui.systemui.plugin"
 
         /** For phones that do not report the bar closing. */
-        const val BAR_MILLIS = 10_000L
+        private const val BAR_MILLIS = 30_000L
     }
 }

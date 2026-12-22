@@ -3,6 +3,7 @@ package io.github.urthella.sidemix
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.PixelFormat
+import android.graphics.Point
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
@@ -20,7 +21,6 @@ import android.widget.ImageView
 import android.widget.SeekBar
 import android.widget.TextView
 import android.window.OnBackInvokedDispatcher
-import android.os.Build
 
 class Panel(private val context: Context, private val windows: WindowManager, private val mixer: Mixer) {
     private val handler = Handler(Looper.getMainLooper())
@@ -33,10 +33,12 @@ class Panel(private val context: Context, private val windows: WindowManager, pr
     }
     private var root: View? = null
     private var shown = emptyList<Int>()
+    private var loaded = false
 
     val isOpen get() = root != null
 
-    fun open() {
+    /** Grows from the point on the screen that was touched. */
+    fun open(from: Point?) {
         if (root != null) return
         val view = LayoutInflater.from(context).inflate(R.layout.panel, Window(context))
         root = view
@@ -57,18 +59,23 @@ class Panel(private val context: Context, private val windows: WindowManager, pr
             title = context.getString(R.string.panel_title)
         }
         windows.addView(view, place)
-        if (Build.VERSION.SDK_INT >= 33) {
-            view.findOnBackInvokedDispatcher()?.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { close() }
-        }
+        view.findOnBackInvokedDispatcher()?.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { close() }
         mixer.onState = ::update
+        loaded = false
+        mixer.loadApps {
+            loaded = true
+            update()
+        }
         handler.post(refresh)
         update()
         val card = view.findViewById<View>(R.id.card)
         card.alpha = 0f
         card.post {
-            // Grows from where the expand button was.
-            card.pivotX = card.width - 34 * density
-            card.pivotY = minOf(card.height.toFloat(), 364 * density)
+            if (from != null) {
+                val corner = IntArray(2).also(card::getLocationOnScreen)
+                card.pivotX = (from.x - corner[0]).toFloat().coerceIn(0f, card.width.toFloat())
+                card.pivotY = (from.y - corner[1]).toFloat().coerceIn(0f, card.height.toFloat())
+            }
             card.scaleX = 0.6f
             card.scaleY = 0.6f
             card.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(220).setInterpolator(PathInterpolator(0.16f, 1f, 0.3f, 1f))
@@ -94,14 +101,14 @@ class Panel(private val context: Context, private val windows: WindowManager, pr
             view.findViewById<Button>(R.id.headset).apply { text = state.headset; isSelected = !state.phone }
             view.findViewById<Button>(R.id.phone).isSelected = state.phone
         }
-        val playing = state?.playing.orEmpty().filter { it in mixer.apps }
-        val adjusted = mixer.apps.values.filter { mixer.volume(it) != 100 || mixer.output(it) != Output.SYSTEM }.sortedBy { it.label }.map { it.uid }
+        val playing = state?.playing.orEmpty().filter { it % USER >= FIRST_APP }
+        val adjusted = mixer.adjusted.sortedBy { it.label }.map { it.uid }
         message.setText(if (state == null) R.string.not_connected else R.string.nothing_playing)
-        val list = if (state == null) emptyList() else (playing + adjusted).distinct()
-        message.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
+        val list = if (state == null || !loaded) emptyList() else (playing + adjusted).distinct()
+        message.visibility = if (list.isEmpty() && (state == null || loaded)) View.VISIBLE else View.GONE
         // Rows stay where they are while the panel is open, so none moves away under a finger.
         val rows = view.findViewById<ViewGroup>(R.id.rows)
-        for (uid in list.filter { it !in shown }) rows.addView(row(mixer.apps.getValue(uid), rows))
+        for (uid in list.filter { it !in shown }) rows.addView(row(mixer.app(uid), rows))
         shown = (shown + list).distinct()
     }
 
@@ -144,7 +151,12 @@ class Panel(private val context: Context, private val windows: WindowManager, pr
             override fun onStopTrackingTouch(bar: SeekBar) = Unit
         })
         showVolume(slider.progress)
-        output.setOnClickListener { choices.visibility = if (choices.visibility == View.VISIBLE) View.GONE else View.VISIBLE }
+        fun showChoices(open: Boolean) {
+            choices.visibility = if (open) View.VISIBLE else View.GONE
+            output.stateDescription = context.getString(if (open) R.string.expanded else R.string.collapsed)
+        }
+        showChoices(false)
+        output.setOnClickListener { showChoices(choices.visibility != View.VISIBLE) }
         buttons.forEach { (value, button) ->
             button.setOnClickListener {
                 mixer.setOutput(app, value)
@@ -168,5 +180,11 @@ class Panel(private val context: Context, private val windows: WindowManager, pr
             if (event.action == MotionEvent.ACTION_OUTSIDE) close()
             return super.onTouchEvent(event)
         }
+    }
+
+    private companion object {
+        /** Android numbers uids like this: user * 100000 + app, and apps start at 10000. */
+        const val USER = 100_000
+        const val FIRST_APP = 10_000
     }
 }

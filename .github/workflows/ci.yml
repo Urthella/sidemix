@@ -6,29 +6,12 @@ on:
 permissions:
   contents: read
 jobs:
-  probe:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Compile the probe to a dex jar
-        run: |
-          jar=$(ls -d "$ANDROID_HOME"/platforms/android-3[5-9]*/android.jar | sort -V | tail -1)
-          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          echo "$jar $tools"
-          mkdir -p build/classes
-          javac -Xlint:all,-options -source 17 -target 17 -cp "$jar" -d build/classes probe/Probe.java
-          "$tools/d8" --min-api 33 --lib "$jar" --output build/probe.jar build/classes/*.class
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: probe
-          path: build/probe.jar
-          if-no-files-found: error
   app:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Test, lint and build
-        run: gradle --no-daemon --console=plain :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+        run: ./gradlew --no-daemon --console=plain :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease
         env:
           JAVA_HOME: /usr/lib/jvm/temurin-21-jdk-amd64
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

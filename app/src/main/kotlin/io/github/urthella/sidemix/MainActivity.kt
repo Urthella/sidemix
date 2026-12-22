@@ -12,7 +12,7 @@ import android.widget.Button
 import android.widget.TextView
 import rikka.shizuku.Shizuku
 
-/** Three setup steps; everything else happens in the panel. */
+/** Three setup steps, and a way into the panel without the volume bar. */
 class MainActivity : Activity() {
     private val mixer by lazy { Mixer.get(this) }
     private val received = Shizuku.OnBinderReceivedListener { show() }
@@ -40,6 +40,11 @@ class MainActivity : Activity() {
     }
 
     private fun show() {
+        findViewById<Button>(R.id.panel_action).apply {
+            visibility = if (mixer.shizukuAllowed && VolumeButtonService.openPanel != null) View.VISIBLE else View.GONE
+            setOnClickListener { VolumeButtonService.openPanel?.invoke() }
+        }
+
         val shizuku = findViewById<Button>(R.id.shizuku_action)
         findViewById<TextView>(R.id.shizuku_state).setText(
             when {

@@ -8,7 +8,8 @@ android {
 
     defaultConfig {
         applicationId = "io.github.urthella.sidemix"
-        minSdk = 31
+        // The shell user may route audio since Android 13.
+        minSdk = 33
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"

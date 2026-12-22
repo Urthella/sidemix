@@ -35,8 +35,16 @@ class HiddenAudio {
 
     fun isActive(config: AudioPlaybackConfiguration) = config.javaClass.getMethod("isActive").invoke(config) as Boolean
 
+    /** Also true for a player that is silenced, unlike [isActive]. */
+    fun isStarted(config: AudioPlaybackConfiguration) = config.javaClass.getMethod("getPlayerState").invoke(config) == STARTED
+
     fun setVolume(config: AudioPlaybackConfiguration, gain: Float) {
         val player = config.javaClass.getMethod("getPlayerProxy").invoke(config)!!
         player.javaClass.getMethod("setVolume", Float::class.java).invoke(player, gain)
+    }
+
+    private companion object {
+        /** AudioPlaybackConfiguration.PLAYER_STATE_STARTED */
+        const val STARTED = 2
     }
 }

@@ -21,6 +21,14 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="@string/intro" />
+        <Button
+            android:id="@+id/panel_action"
+            style="@style/Choice"
+            android:layout_width="wrap_content"
+            android:layout_marginTop="12dp"
+            android:layout_weight="0"
+            android:paddingHorizontal="24dp"
+            android:text="@string/show_panel" />
         <TextView
             style="@style/Title"
             android:layout_width="match_parent"
