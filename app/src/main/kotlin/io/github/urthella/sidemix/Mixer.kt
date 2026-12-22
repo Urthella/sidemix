@@ -1,28 +1,32 @@
 package io.github.urthella.sidemix
 
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.ServiceConnection
 import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
-import android.os.Binder
-import android.os.IBinder
-import android.os.RemoteException
+import android.os.Handler
+import android.os.Looper
+import android.os.ParcelFileDescriptor.AutoCloseInputStream
+import android.os.ParcelFileDescriptor.AutoCloseOutputStream
 import android.util.Log
+import java.io.IOException
+import java.io.OutputStream
+import kotlin.concurrent.thread
+import moe.shizuku.server.IShizukuService
 import rikka.shizuku.Shizuku
 
 class AppRow(val uid: Int, val packageName: String, val label: String, val icon: Drawable)
 
-class State(val playing: List<Int>, val headset: String?, val phone: Boolean)
-
 /** The app's side of [MixerService]. Choices are saved by package name and sent again on every connection. */
-class Mixer private constructor(private val context: Context) : ServiceConnection {
+class Mixer private constructor(private val context: Context) {
     private val saved = context.getSharedPreferences("mix", Context.MODE_PRIVATE)
-    private val token = Binder()
-    private var service: IMixer? = null
-    private val args = Shizuku.UserServiceArgs(ComponentName(context, MixerService::class.java))
-        .daemon(false).processNameSuffix("mixer").version(context.packageManager.getPackageInfo(context.packageName, 0).longVersionCode.toInt())
+    private val main = Handler(Looper.getMainLooper())
+    private var commands: OutputStream? = null
+
+    /** Null when the service is not running. */
+    var state: State? = null
+        private set
+    var onState: () -> Unit = {}
 
     val shizukuRunning get() = Shizuku.pingBinder()
     val shizukuAllowed get() = shizukuRunning && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
@@ -40,51 +44,72 @@ class Mixer private constructor(private val context: Context) : ServiceConnectio
         Shizuku.addRequestPermissionResultListener { _, result -> if (result == PackageManager.PERMISSION_GRANTED) connect() }
     }
 
+    /**
+     * A plain process, because Shizuku 13.6 cannot start user services on Android 16 and on some HyperOS versions
+     * (RikkaApps/Shizuku issue 2871). Shizuku ends it with SIGTERM when this app dies; ignoring that leaves the
+     * service time to put the sound back.
+     */
     fun connect() {
-        if (service == null && shizukuAllowed) Shizuku.bindUserService(args, this)
-    }
-
-    override fun onServiceConnected(name: ComponentName, binder: IBinder) {
-        service = IMixer.Stub.asInterface(binder)
-        call {
-            it.attach(token)
-            for (app in apps.values) {
-                if (volume(app) != 100) it.setVolume(app.uid, volume(app))
-                if (output(app) != Output.SYSTEM) it.setAppOutput(app.uid, output(app).ordinal)
+        if (commands != null || !shizukuAllowed) return
+        val start = "trap '' TERM; CLASSPATH='${context.applicationInfo.sourceDir}' exec app_process / io.github.urthella.sidemix.MixerMain 2>/dev/null"
+        val process = IShizukuService.Stub.asInterface(Shizuku.getBinder()).newProcess(arrayOf("sh", "-c", start), null, null)
+        val input = AutoCloseOutputStream(process.outputStream)
+        commands = input
+        for (app in apps.values) {
+            if (volume(app) != 100) send("volume ${app.uid} ${volume(app)}")
+            if (output(app) != Output.SYSTEM) send("app ${app.uid} ${output(app)}")
+        }
+        thread(name = "mixer") {
+            try {
+                AutoCloseInputStream(process.inputStream).bufferedReader().forEachLine { line ->
+                    State.decode(line)?.let { main.post { show(input, it) } }
+                }
+            } catch (e: IOException) {
+                Log.w("sidemix", "lost the mixer service", e)
             }
+            main.post { closed(input) }
         }
     }
 
-    override fun onServiceDisconnected(name: ComponentName) {
-        service = null
+    fun requestState() = send("state")
+
+    private fun show(from: OutputStream, new: State) {
+        if (from !== commands) return
+        state = new
+        onState()
     }
 
-    fun state(): State? = call { service ->
-        service.state().let { State(it.getIntArray("playing")!!.toList(), it.getString("headset"), it.getBoolean("phone")) }
+    private fun closed(input: OutputStream) {
+        if (input !== commands) return
+        commands = null
+        state = null
+        onState()
     }
 
-    fun setOutput(output: Output) = call { it.setOutput(output.ordinal) }
+    private fun send(command: String) {
+        val input = commands ?: return
+        try {
+            input.write("$command\n".toByteArray())
+        } catch (e: IOException) {
+            Log.w("sidemix", "the mixer service is gone", e)
+            closed(input)
+        }
+    }
+
+    fun setOutput(output: Output) = send("output $output")
 
     fun volume(app: AppRow) = saved.getInt("volume:${app.packageName}", 100)
 
     fun setVolume(app: AppRow, percent: Int) {
         saved.edit().putInt("volume:${app.packageName}", percent).apply()
-        call { it.setVolume(app.uid, percent) }
+        send("volume ${app.uid} $percent")
     }
 
     fun output(app: AppRow) = Output.valueOf(saved.getString("output:${app.packageName}", null) ?: Output.SYSTEM.name)
 
     fun setOutput(app: AppRow, output: Output) {
         saved.edit().putString("output:${app.packageName}", output.name).apply()
-        call { it.setAppOutput(app.uid, output.ordinal) }
-    }
-
-    private fun <T> call(block: (IMixer) -> T): T? = try {
-        service?.let(block)
-    } catch (e: RemoteException) {
-        Log.w("sidemix", "the mixer service is gone", e)
-        service = null
-        null
+        send("app ${app.uid} $output")
     }
 
     companion object {

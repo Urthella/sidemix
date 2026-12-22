@@ -26,7 +26,8 @@ class Panel(private val context: Context, private val windows: WindowManager, pr
     private val handler = Handler(Looper.getMainLooper())
     private val refresh = object : Runnable {
         override fun run() {
-            update()
+            mixer.connect()
+            mixer.requestState()
             handler.postDelayed(this, 500)
         }
     }
@@ -37,13 +38,12 @@ class Panel(private val context: Context, private val windows: WindowManager, pr
 
     fun open() {
         if (root != null) return
-        mixer.connect()
         val view = LayoutInflater.from(context).inflate(R.layout.panel, Window(context))
         root = view
         shown = emptyList()
         view.findViewById<View>(R.id.close).setOnClickListener { close() }
-        view.findViewById<View>(R.id.phone).setOnClickListener { mixer.setOutput(Output.PHONE); update() }
-        view.findViewById<View>(R.id.headset).setOnClickListener { mixer.setOutput(Output.HEADSET); update() }
+        view.findViewById<View>(R.id.phone).setOnClickListener { mixer.setOutput(Output.PHONE); mixer.requestState() }
+        view.findViewById<View>(R.id.headset).setOnClickListener { mixer.setOutput(Output.HEADSET); mixer.requestState() }
         val density = context.resources.displayMetrics.density
         val place = LayoutParams(
             minOf(context.resources.displayMetrics.widthPixels - (24 * density).toInt(), (400 * density).toInt()), LayoutParams.WRAP_CONTENT,
@@ -60,7 +60,9 @@ class Panel(private val context: Context, private val windows: WindowManager, pr
         if (Build.VERSION.SDK_INT >= 33) {
             view.findOnBackInvokedDispatcher()?.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { close() }
         }
+        mixer.onState = ::update
         handler.post(refresh)
+        update()
         val card = view.findViewById<View>(R.id.card)
         card.alpha = 0f
         card.post {
@@ -77,13 +79,14 @@ class Panel(private val context: Context, private val windows: WindowManager, pr
         val view = root ?: return
         root = null
         handler.removeCallbacks(refresh)
+        mixer.onState = {}
         view.findViewById<View>(R.id.card).animate().alpha(0f).scaleX(0.8f).scaleY(0.8f).setDuration(100)
             .setInterpolator(PathInterpolator(0.7f, 0f, 0.84f, 0f)).withEndAction { windows.removeView(view) }
     }
 
     private fun update() {
         val view = root ?: return
-        val state = mixer.state()
+        val state = mixer.state
         val message = view.findViewById<TextView>(R.id.message)
         view.findViewById<View>(R.id.outputs).visibility = if (state?.headset != null) View.VISIBLE else View.GONE
         if (state != null) {

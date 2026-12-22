@@ -1,3 +1,5 @@
+@file:JvmName("MixerMain")
+
 package io.github.urthella.sidemix
 
 import android.content.Context
@@ -6,17 +8,31 @@ import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.media.AudioPlaybackConfiguration
-import android.os.Bundle
 import android.os.Handler
 import android.os.HandlerThread
-import android.os.IBinder
+import android.os.Looper
 import android.util.Log
 import java.util.concurrent.Callable
 import java.util.concurrent.FutureTask
 import kotlin.system.exitProcess
 
-/** Runs as the shell user, started by Shizuku. All work happens on one thread. */
-class MixerService(context: Context) : IMixer.Stub() {
+/**
+ * Runs as the shell user, started by [Mixer] through Shizuku. Reads one command per line and puts everything back at
+ * the end of the input, which comes when the app or Shizuku dies.
+ */
+fun main() {
+    @Suppress("DEPRECATION")
+    Looper.prepareMainLooper()
+    val thread = Class.forName("android.app.ActivityThread")
+    val context = thread.getMethod("getSystemContext").invoke(thread.getMethod("systemMain").invoke(null)) as Context
+    val service = MixerService(context)
+    for (line in generateSequence(::readLine)) service.command(line.split(' '))
+    service.stop()
+    exitProcess(0)
+}
+
+/** All work happens on one thread. */
+class MixerService(context: Context) {
     private val thread = HandlerThread("mixer").apply { start() }
     private val handler = Handler(thread.looper)
     private val audio = context.getSystemService(AudioManager::class.java)
@@ -41,38 +57,28 @@ class MixerService(context: Context) : IMixer.Stub() {
         }
     }
 
-    override fun attach(app: IBinder) = app.linkToDeath({ destroy() }, 0)
-
-    override fun setOutput(output: Int) = run {
-        mix.setOutput(Output.entries[output])
-        applyOutput()
+    fun command(words: List<String>) = run {
+        when (words[0]) {
+            "output" -> {
+                mix.setOutput(Output.valueOf(words[1]))
+                applyOutput()
+            }
+            "app" -> {
+                mix.setAppOutput(words[1].toInt(), Output.valueOf(words[2]))
+                applyOutput()
+            }
+            "volume" -> {
+                mix.setVolume(words[1].toInt(), words[2].toInt())
+                applyVolumes(audio.activePlaybackConfigurations)
+            }
+            "state" -> println(State(mix.playing, headset()?.productName?.toString(), mix.output == Output.PHONE).encode())
+        }
     }
 
-    override fun setAppOutput(uid: Int, output: Int) = run {
-        mix.setAppOutput(uid, Output.entries[output])
-        applyOutput()
-    }
-
-    override fun setVolume(uid: Int, percent: Int) = run {
-        mix.setVolume(uid, percent)
+    fun stop() = run {
+        touched.forEach { mix.setVolume(it, 100) }
         applyVolumes(audio.activePlaybackConfigurations)
-    }
-
-    override fun state(): Bundle = run {
-        Bundle().apply {
-            putIntArray("playing", mix.playing.toIntArray())
-            putString("headset", headset()?.productName?.toString())
-            putBoolean("phone", mix.output == Output.PHONE)
-        }
-    }
-
-    override fun destroy() {
-        run {
-            touched.forEach { mix.setVolume(it, 100) }
-            applyVolumes(audio.activePlaybackConfigurations)
-            hidden.clearMediaDevice()
-        }
-        exitProcess(0)
+        hidden.clearMediaDevice()
     }
 
     private fun devicesChanged() {

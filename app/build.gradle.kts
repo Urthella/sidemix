@@ -29,8 +29,6 @@ android {
         debug { applicationIdSuffix = ".debug" }
     }
 
-    buildFeatures { aidl = true }
-
     // Google's encrypted dependency list; F-Droid rejects it.
     dependenciesInfo {
         includeInApk = false
