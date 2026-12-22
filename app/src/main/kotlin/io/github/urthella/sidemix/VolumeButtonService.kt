@@ -61,7 +61,7 @@ class VolumeButtonService : AccessibilityService() {
         val density = resources.displayMetrics.density
         // shortcut: placed under HyperOS's bar in portrait, make it movable when other phones need it
         val place = LayoutParams(
-            LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT,
+            (58 * density).toInt(), (56 * density).toInt(),
             LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.END
