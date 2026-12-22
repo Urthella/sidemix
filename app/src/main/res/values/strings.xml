@@ -10,9 +10,9 @@
     <string name="open_shizuku">Open Shizuku</string>
     <string name="button_title">Button next to the volume bar</string>
     <string name="button_ready">On.</string>
-    <string name="button_off">Turn on sidemix in accessibility settings. It notices the volume keys and doesn\'t read your screen.</string>
+    <string name="button_off">Turn on sidemix in accessibility settings. It doesn\'t read your keys or your screen.</string>
     <string name="open_settings">Open settings</string>
-    <string name="button_description">Shows a button next to the volume bar when you press a volume key. It doesn\'t read your screen.</string>
+    <string name="button_description">Shows a button next to the volume bar when the volume changes. It doesn\'t read your keys or your screen.</string>
     <string name="open_panel">Open app volumes</string>
     <string name="close_panel">Close</string>
     <string name="panel_title">Sound output</string>

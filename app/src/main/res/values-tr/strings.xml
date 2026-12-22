@@ -9,9 +9,9 @@
     <string name="open_shizuku">Shizuku\'yu aç</string>
     <string name="button_title">Ses çubuğunun yanındaki düğme</string>
     <string name="button_ready">Açık.</string>
-    <string name="button_off">Erişilebilirlik ayarlarından sidemix\'i aç. Yalnızca ses tuşlarını fark eder, ekranını okumaz.</string>
+    <string name="button_off">Erişilebilirlik ayarlarından sidemix\'i aç. Tuşlarını da ekranını da okumaz.</string>
     <string name="open_settings">Ayarları aç</string>
-    <string name="button_description">Ses tuşuna bastığında ses çubuğunun yanında bir düğme gösterir. Ekranını okumaz.</string>
+    <string name="button_description">Ses değiştiğinde ses çubuğunun yanında bir düğme gösterir. Tuşlarını da ekranını da okumaz.</string>
     <string name="open_panel">Uygulama seslerini aç</string>
     <string name="close_panel">Kapat</string>
     <string name="panel_title">Ses çıkışı</string>
