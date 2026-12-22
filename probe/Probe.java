@@ -59,6 +59,9 @@ public class Probe {
         for (Map.Entry<String, String> t : targets.entrySet()) {
             byDevice.computeIfAbsent(output(t.getValue()), d -> new ArrayList<>()).add(uid(names, t.getKey()));
         }
+        // Android binds every rule to the first open output that supports the device, so rules for two devices share one
+        // output and both apps follow the first rule. Seen on a Xiaomi 17T. Leave apps on the default device without a rule.
+        if (byDevice.size() > 1) throw new IllegalArgumentException("route to one output only; other apps keep the default");
         System.out.println("before:");
         printPlaying(names);
 
